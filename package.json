@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "prettier": "^3.10.1",
+    "prettier-eslint": "^16.4.2"
+  }
+}
