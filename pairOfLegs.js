@@ -1,23 +1,37 @@
 class PairOfLegs {
-  constructor(x, y, size, limbLength, angle, invertedLegs, master) {
+  constructor(
+    x,
+    y,
+    size,
+    angle,
+    legSpeed,
+    firstPartLength,
+    secondPartLength,
+    targetVerticalOffset,
+    targetHorizontalOffset,
+    invertedLegs,
+    master,
+  ) {
     this.position = createVector(x, y);
-    let positionLeftX = -size * cos(angle);
+    let positionLeftX = (-size / 2) * cos(angle);
     let positionRightX = -positionLeftX;
-    let positionY = size * sin(angle);
-    this.limbLength = limbLength;
+    let positionY = (size / 2) * sin(angle);
+    this.limbLength = firstPartLength;
+    this.legSpeed = legSpeed;
 
     // set up left leg
     this.leftLeg = new Limb(
       createVector(x + positionLeftX, y + positionY),
       3,
-      limbLength,
+      firstPartLength,
+      secondPartLength,
       -angle,
     );
     let leftTargetOffset = createVector(positionLeftX, positionY);
-    leftTargetOffset.setMag(50);
+    // leftTargetOffset.setMag(this.leftLeg.totalLength / 2);
     let leftTarget = createVector(
-      x + leftTargetOffset.x,
-      y + leftTargetOffset.y,
+      x + leftTargetOffset.x - targetHorizontalOffset,
+      y + leftTargetOffset.y + targetVerticalOffset,
     );
     this.leftLeg.target = leftTarget.copy();
     this.leftNextTarget = leftTarget.copy();
@@ -26,15 +40,15 @@ class PairOfLegs {
     this.rightLeg = new Limb(
       createVector(x + positionRightX, y + positionY),
       3,
-      limbLength,
+      firstPartLength,
+      secondPartLength,
       angle,
     );
 
     let rightTargetOffset = createVector(positionRightX, positionY);
-    rightTargetOffset.setMag(50);
     let rightTarget = createVector(
-      x + rightTargetOffset.x,
-      y + rightTargetOffset.y,
+      x + rightTargetOffset.x + targetHorizontalOffset,
+      y + rightTargetOffset.y + targetVerticalOffset,
     );
     this.rightLeg.target = rightTarget.copy();
     this.rightNextTarget = rightTarget.copy();
@@ -67,7 +81,7 @@ class PairOfLegs {
         this.nextLeg = -1;
         setTimeout(() => {
           this.nextLeg = this.RIGHT;
-        }, 200);
+        }, this.legSpeed);
       }
     } else if (this.nextLeg === this.RIGHT) {
       if (this.rightLegMoveCheck()) {
@@ -76,11 +90,11 @@ class PairOfLegs {
         this.nextLeg = -1;
         setTimeout(() => {
           this.nextLeg = this.LEFT;
-        }, 200);
+        }, this.legSpeed);
       }
     }
     // debugging purposes
-    // this.DebugLegMovement(dx, dy);
+    this.DebugLegMovement(dx, dy);
   }
 
   DebugLegMovement(dx, dy) {

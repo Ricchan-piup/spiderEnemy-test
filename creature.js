@@ -1,5 +1,14 @@
 class Creature {
-  constructor(x, y, size, limbLength) {
+  constructor(
+    x,
+    y,
+    size,
+    legSpeed,
+    firstPartLength,
+    secondLimbLength,
+    targetVerticalOffset,
+    targetHorizontalOffset,
+  ) {
     this.position = createVector(x, y);
     this.velocity = createVector(0, 0);
     this.acceleration = createVector(0, 0);
@@ -14,13 +23,25 @@ class Creature {
     // this.legs.push(new PairOfLegs(x, y, size, 30, (2 * PI) / 6, true));
     // this.legs.push(new PairOfLegs(x, y, size, 30, PI / 6, false));
 
-    this.masterLegs = new PairOfLegs(x, y, size, 30, 0, false, true);
+    this.masterLegs = new PairOfLegs(
+      x,
+      y,
+      size,
+      0,
+      legSpeed,
+      firstPartLength,
+      secondLimbLength,
+      targetVerticalOffset,
+      targetHorizontalOffset,
+      false,
+      true,
+    );
 
     // this.masterLegs.otherLegs.push(secondLegs);
     // this.legs.push(new PairOfLegs(x, y, size, 30, 0, true, true));
     // this.legs.push(new PairOfLegs(x, y, size, 30, -PI / 6, false));
 
-    this.limbLength = limbLength;
+    this.limbLength = firstPartLength;
   }
 
   update() {
@@ -56,7 +77,7 @@ class Creature {
 
   draw() {
     this.update();
-    circle(this.position.x, this.position.y, 50);
+    circle(this.position.x, this.position.y, this.size);
     this.masterLegs.draw();
     // for (let legs of this.legs) {
     //   legs.draw();

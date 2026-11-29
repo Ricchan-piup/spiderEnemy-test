@@ -1,18 +1,18 @@
 class Limb {
-  constructor(root, numJoints, limbLength, angle = 0) {
+  constructor(root, numJoints, firstPartLength, secondPartLength, angle = 0) {
     this.root = root;
     this.target = createVector(width / 3, 100);
     this.segments = [];
 
     // create all the limbs
-    let ls = limbLength;
+    let ls = firstPartLength;
     let sum = 0;
     for (let i = 0; i < numJoints; i++) {
       this.segments.push(new Joint(width / 2, sum, ls));
-      sum += ls;
-      ls *= 1.2;
+      if (i < numJoints - 1) sum += ls;
+      ls = secondPartLength;
     }
-
+    this.totalLength = sum;
     this.angle = angle;
   }
 
