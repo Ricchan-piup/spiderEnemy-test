@@ -27,7 +27,7 @@ class Creature {
       x,
       y,
       size,
-      -PI / 3,
+      -PI / 4,
       legSpeed,
       firstPartLength,
       secondPartLength,
@@ -42,7 +42,7 @@ class Creature {
         x,
         y,
         size,
-        -PI / 6,
+        -PI / 8,
         legSpeed,
         firstPartLength,
         secondPartLength,
@@ -72,7 +72,7 @@ class Creature {
         x,
         y,
         size,
-        PI / 6,
+        PI / 8,
         legSpeed,
         firstPartLength,
         secondPartLength,
@@ -87,27 +87,27 @@ class Creature {
   }
 
   update() {
-    this.acceleration.mult(0);
-    let randomMovement = this.wandering();
-    randomMovement.mult(100);
-    this.acceleration.add(randomMovement);
+    // this.acceleration.mult(0);
+    // let randomMovement = this.wandering();
+    // randomMovement.mult(100);
+    // this.acceleration.add(randomMovement);
 
     // Helps debugging:
 
-    // this.velocity.mult(0);
-    // if (keyIsDown(UP_ARROW)) {
-    //   this.velocity.y -= this.maxSpeed;
-    // }
-    // if (keyIsDown(DOWN_ARROW)) {
-    //   this.velocity.y += this.maxSpeed;
-    // }
+    this.velocity.mult(0);
+    if (keyIsDown(UP_ARROW)) {
+      this.velocity.y -= this.maxSpeed;
+    }
+    if (keyIsDown(DOWN_ARROW)) {
+      this.velocity.y += this.maxSpeed;
+    }
 
-    // if (keyIsDown(LEFT_ARROW)) {
-    //   this.velocity.x -= this.maxSpeed;
-    // }
-    // if (keyIsDown(RIGHT_ARROW)) {
-    //   this.velocity.x += this.maxSpeed;
-    // }
+    if (keyIsDown(LEFT_ARROW)) {
+      this.velocity.x -= this.maxSpeed;
+    }
+    if (keyIsDown(RIGHT_ARROW)) {
+      this.velocity.x += this.maxSpeed;
+    }
 
     this.velocity.add(this.acceleration.mult(1 / deltaTime));
     this.velocity.setMag(this.maxSpeed);

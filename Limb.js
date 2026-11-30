@@ -35,6 +35,7 @@ class Limb {
 
       // my modification: this gives a crane effect to the IK kinematic: very useful to make a spider
       let direction = createVector(0, 1);
+      // let angle = max(0, this.angle);
       direction.rotate(this.angle);
       direction.setMag(current.length);
       current.position = p5.Vector.sub(next.position, direction);

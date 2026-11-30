@@ -27,12 +27,24 @@ function setup() {
         0,
         (secondPartLengthLength + firstPartLength) * 0.9,
       );
-      let targetHorizontalOffset = random(
-        0,
-        (secondPartLengthLength + firstPartLength) * 0.9,
-      );
+      let targetHorizontalOffset;
 
-      // let theta = random(PI / 2 - 0.2, PI / 2);
+      let max = sqrt(
+        sq(firstPartLength + secondPartLengthLength) - sq(targetVerticalOffset),
+      );
+      // this constrain is made so that only spider that have their body higher than their legs can be made
+      if (firstPartLength > secondPartLengthLength) {
+        let min = sqrt(
+          sq(firstPartLength) -
+            sq(secondPartLengthLength - targetVerticalOffset),
+        );
+        targetHorizontalOffset = random(min, max);
+      } else {
+        targetHorizontalOffset = random(0, max);
+      }
+
+      // this gives more realistic but a little less interesting spiders
+      // let theta = random(0, PI / 2);
       // targetHorizontalOffset =
       //   (secondPartLengthLength + firstPartLength) * cos(theta);
       // targetVerticalOffset =
