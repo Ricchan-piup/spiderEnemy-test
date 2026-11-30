@@ -109,6 +109,8 @@ class PairOfLegs {
   moveLegs(dx, dy) {
     let movement = createVector(dx, dy);
 
+    this.position.add(movement);
+
     this.leftNextTarget.add(movement);
     this.rightNextTarget.add(movement);
     this.leftLeg.root.add(movement);
@@ -129,7 +131,7 @@ class PairOfLegs {
             legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
           else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
         }
-
+        this.previousBodyPosition = this.position.copy();
         let leftTargetCorrected = this.leftLegFindNextPosition(dx, dy);
         this.leftLeg.target = leftTargetCorrected.copy();
         this.nextLeg = -1;
@@ -144,7 +146,7 @@ class PairOfLegs {
             legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
           else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
         }
-
+        this.previousBodyPosition = this.position.copy();
         let rightTargetCorrected = this.rightLegFindNextPosition(dx, dy);
         this.rightLeg.target = rightTargetCorrected.copy();
         this.nextLeg = -1;
@@ -254,33 +256,28 @@ class PairOfLegs {
   leftLegMoveCheck() {
     let leftHand =
       this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
-    let rightHand =
-      this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
     let leftShoulder = this.leftLeg.segments[0].position;
-    let rightShoulder = this.rightLeg.segments[0].position;
 
     return (
-      // abs(leftHand.x - leftShoulder.x) > this.leftLeg.totalLength ||
-      // leftShoulder.x - leftHand.x < this.leftLeg.totalLength / 10 ||
-      this.rightLeg.target.dist(rightHand) > this.leftLeg.totalLength / 10 ||
-      this.rightLeg.target.y > this.position.y + this.leftLeg.totalLength / 4
+      this.previousBodyPosition.dist(this.position) >
+        min(this.firstPartLength, 50) || leftHand.x > leftShoulder.x
     );
-    // return (
-    //   this.leftLeg.segments[this.leftLeg.segments.length - 1].position.dist(
-    //     this.leftLeg.target,
-    //   ) >
-    //   this.leftLeg.totalLength / 10
-    // );
-    // return this.nextLeg === this.LEFT; //
   }
 
   rightLegMoveCheck() {
-    let leftHand =
-      this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
     let rightHand =
       this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
-    let leftShoulder = this.leftLeg.segments[0].position;
     let rightShoulder = this.rightLeg.segments[0].position;
+
+    return (
+      this.previousBodyPosition.dist(this.position) >
+        min(this.firstPartLength, 50) || rightHand.x < rightShoulder.x
+    );
+
+    let leftHand =
+      this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
+
+    let leftShoulder = this.leftLeg.segments[0].position;
     return (
       rightShoulder.x - rightHand.x > this.limbLength / 10 ||
       rightHand.x - rightShoulder.x > this.limbLength * 1.9 ||

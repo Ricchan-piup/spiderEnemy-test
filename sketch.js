@@ -55,7 +55,7 @@ function setup() {
           300 * i,
           300 * j,
           size,
-          legSpeed,
+          0,
           firstPartLength,
           secondPartLengthLength,
           targetVerticalOffset,
