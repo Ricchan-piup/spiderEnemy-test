@@ -8,7 +8,7 @@ function setup() {
   limb = new Limb(createVector(width / 2, height), 8, 200);
 
   // the last two parameters modify where the body is positioned compared to the legs during rest posiiton
-  // creature = new Creature(width / 2, height / 2, 25, 150, 50, 25, 15, 15);
+  // creature = new Creature(width / 2, height / 2, 50, 200, 50, 50, 40, 50);
 
   for (let i = 1; i <= 5; i++) {
     for (let j = 1; j <= 5; j++) {
@@ -43,6 +43,8 @@ function setup() {
 function draw() {
   background(180);
   // limb.draw();
+  // creature.draw();
+
   for (let creature of creatures) {
     creature.draw();
   }

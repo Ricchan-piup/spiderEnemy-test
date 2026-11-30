@@ -13,65 +13,81 @@ class PairOfLegs {
     master,
   ) {
     this.position = createVector(x, y);
-    let positionLeftX = (-size / 2) * cos(angle);
-    let positionRightX = -positionLeftX;
-    let positionY = (size / 2) * sin(angle);
-    this.limbLength = firstPartLength;
 
+    let positionRight = createVector(size / 2, 0);
+    positionRight.rotate(angle);
+    let positionLeft = positionRight.copy();
+    positionLeft.x *= -1;
+
+    this.limbLength = firstPartLength;
     this.firstPartLength = firstPartLength;
     this.secondPartLength = secondPartLength;
-
     this.legSpeed = legSpeed;
 
     // keep a reference for the legs movement logic
     this.targetHorizontalOffset = targetHorizontalOffset;
     this.targetVerticalOffset = targetVerticalOffset;
 
+    // this is use to rotate the target based on the angle at which the leg is directed
+    let targetOffsetVector = createVector(
+      targetHorizontalOffset,
+      targetVerticalOffset,
+    );
+    targetOffsetVector.rotate(angle);
+
     // set up left leg
     this.leftLeg = new Limb(
-      createVector(x + positionLeftX, y + positionY),
+      createVector(x + positionLeft.x, y + positionLeft.y),
       3,
       firstPartLength,
       secondPartLength,
       -angle,
     );
-    let leftTargetOffset = createVector(positionLeftX, positionY);
+    // let leftTargetOffset = createVector(positionLeftX, positionY);
+    // leftTargetOffset.rotate(-angle);
     // leftTargetOffset.setMag(this.leftLeg.totalLength / 2);
     let leftTarget = createVector(
-      x + leftTargetOffset.x - targetHorizontalOffset,
-      y + leftTargetOffset.y + targetVerticalOffset,
+      x + positionLeft.x - targetOffsetVector.x,
+      y + positionLeft.y + targetOffsetVector.y,
     );
+
     this.leftLeg.target = leftTarget.copy();
     this.leftNextTarget = leftTarget.copy();
 
     // set up right leg
     this.rightLeg = new Limb(
-      createVector(x + positionRightX, y + positionY),
+      createVector(x + positionRight.x, y + positionRight.y),
       3,
       firstPartLength,
       secondPartLength,
-      angle,
+      0,
     );
 
-    let rightTargetOffset = createVector(positionRightX, positionY);
+    // let rightTargetOffset = createVector(positionRightX, positionY);
     let rightTarget = createVector(
-      x + rightTargetOffset.x + targetHorizontalOffset,
-      y + rightTargetOffset.y + targetVerticalOffset,
+      x + positionRight.x + targetOffsetVector.x,
+      y + positionRight.y + targetOffsetVector.y,
     );
     this.rightLeg.target = rightTarget.copy();
     this.rightNextTarget = rightTarget.copy();
 
+    this.invertedLegs = invertedLegs;
     this.LEFT = 0;
     this.RIGHT = 1;
     this.nextLeg = invertedLegs ? this.LEFT : this.RIGHT;
     this.defaultLeg = invertedLegs ? this.LEFT : this.RIGHT;
-    this.otherLegs = [];
+    this.slaveLegs = [];
     this.master = master;
   }
 
   draw() {
     this.leftLeg.draw();
     this.rightLeg.draw();
+    if (this.master) {
+      for (let legs of this.slaveLegs) {
+        legs.draw();
+      }
+    }
   }
 
   moveLegs(dx, dy) {
@@ -82,10 +98,22 @@ class PairOfLegs {
     this.leftLeg.root.add(movement);
     this.rightLeg.root.add(movement);
 
+    if (!this.master) return;
+
+    for (let legs of this.slaveLegs) {
+      legs.moveLegs(dx, dy);
+    }
+
     if (this.nextLeg === this.LEFT) {
       if (this.leftLegMoveCheck()) {
-        let leftTargetJustified = this.leftLegFindNextPosition(dx, dy);
-        this.leftLeg.target = leftTargetJustified.copy();
+        for (let legs of this.slaveLegs) {
+          if (legs.invertedLegs)
+            legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
+          else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
+        }
+
+        let leftTargetCorrected = this.leftLegFindNextPosition(dx, dy);
+        this.leftLeg.target = leftTargetCorrected.copy();
         this.nextLeg = -1;
         setTimeout(() => {
           this.nextLeg = this.RIGHT;
@@ -93,8 +121,14 @@ class PairOfLegs {
       }
     } else if (this.nextLeg === this.RIGHT) {
       if (this.rightLegMoveCheck()) {
-        let rightTargetJustified = this.rightLegFindNextPosition(dx, dy);
-        this.rightLeg.target = rightTargetJustified.copy();
+        for (let legs of this.slaveLegs) {
+          if (!legs.invertedLegs)
+            legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
+          else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
+        }
+
+        let rightTargetCorrected = this.rightLegFindNextPosition(dx, dy);
+        this.rightLeg.target = rightTargetCorrected.copy();
         this.nextLeg = -1;
         setTimeout(() => {
           this.nextLeg = this.LEFT;
