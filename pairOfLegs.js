@@ -19,6 +19,9 @@ class PairOfLegs {
     let positionLeft = positionRight.copy();
     positionLeft.x *= -1;
 
+    this.leftRootOffset = positionLeft;
+    this.rightRootOffset = positionRight;
+
     this.angle = angle;
     this.limbLength = firstPartLength;
     this.firstPartLength = firstPartLength;
@@ -46,17 +49,14 @@ class PairOfLegs {
       // angle,
       0,
     );
-    // let leftTargetOffset = createVector(positionLeftX, positionY);
-    // leftTargetOffset.rotate(-angle);
-    // leftTargetOffset.setMag(this.leftLeg.totalLength / 2);
+
     let leftTarget = createVector(
       x + positionLeft.x - targetOffsetVector.x,
       y + positionLeft.y + targetOffsetVector.y,
     );
 
-    // Make sure the joint of the left leg doesn't end up on the right side
-    //TODO: make this better by putting rotation constrains on the legs of the spider
-    if (leftTarget.x > this.leftLeg.root.x) leftTarget.x = this.leftLeg.root.x;
+    //TODO: this removes the "sassy" spiders but, I actually like them
+    // if (leftTarget.x > this.leftLeg.root.x) leftTarget.x = this.leftLeg.root.x;
 
     this.leftLeg.target = leftTarget.copy();
     this.leftNextTarget = leftTarget.copy();
@@ -78,8 +78,8 @@ class PairOfLegs {
     );
     rightTarget;
 
-    if (rightTarget.x < this.rightLeg.root.x)
-      rightTarget.x = this.rightLeg.root.x;
+    // if (rightTarget.x < this.rightLeg.root.x)
+    //   rightTarget.x = this.rightLeg.root.x;
 
     this.rightLeg.target = rightTarget.copy();
     this.rightNextTarget = rightTarget.copy();
@@ -103,6 +103,27 @@ class PairOfLegs {
       for (let legs of this.slaveLegs) {
         legs.draw();
       }
+    }
+  }
+
+  /**
+   * Moves the legs where they should be if the body was at position(x, y)
+   */
+  setRootPositionWithBodyOffset(x, y) {
+    let newLeftRootPosition = createVector(
+      x + this.leftRootOffset.x,
+      y + this.rightRootOffset.y,
+    );
+    let newRightRootPosition = createVector(
+      x + this.rightRootOffset.x,
+      y + this.rightRootOffset.y,
+    );
+    this.leftLeg.root = newLeftRootPosition;
+    this.rightLeg.root = newRightRootPosition;
+
+    if (!this.master) return;
+    for (let legs of this.slaveLegs) {
+      legs.setRootPositionWithBodyOffset(x, y);
     }
   }
 
@@ -174,8 +195,7 @@ class PairOfLegs {
 
   // This is a very important part of this project: I needed to find a target that was reachable not matter the combination of size between the two parts of the leg
   // TODO: If there is any improvement for this  project, it is probably here and in the moveCheck functions
-  // Note to myself: Im starting to doubt there was a really a reason to complicate this function this way,
-  // maybe just offsetting the tartget in a circle around the fixed target, depending on the velocity of the spider would have worked fine
+  // Note to myself: There was a lot of arbitrary decisions when making this function but I like how the spiders move now.
   leftLegFindNextPosition(dx, dy) {
     let movementVectorMagnitude = mag(dx, dy);
     if (movementVectorMagnitude === 0) return this.leftNextTarget.copy();
@@ -191,10 +211,9 @@ class PairOfLegs {
         : this.targetHorizontalOffset); // put the step at the shoulder level (beneath the spider)
 
     // max distance a leg can reach down by extending its leg
-    let maxVerticalOffset =
-      sqrt(
-        abs(sq(this.leftLeg.totalLength) - sq(this.targetHorizontalOffset)),
-      ) - this.targetVerticalOffset;
+    let maxVerticalOffset = sqrt(
+      abs(sq(this.leftLeg.totalLength) - sq(this.targetHorizontalOffset)),
+    );
 
     leftTargetCorrected.y +=
       verticalComponent *
@@ -228,11 +247,11 @@ class PairOfLegs {
         ? this.rightLeg.totalLength - this.targetHorizontalOffset // put the step as far as possible
         : this.targetHorizontalOffset); // put the step at the should level (beneath the spider)
 
-    let maxVerticalOffset =
-      sqrt(
-        abs(sq(this.rightLeg.totalLength) - sq(this.targetHorizontalOffset)),
-      ) - this.targetVerticalOffset;
+    // let maxVerticalOffset = this.secondPartLength - this.targetVerticalOffset;
 
+    let maxVerticalOffset = sqrt(
+      abs(sq(this.rightLeg.totalLength) - sq(this.targetHorizontalOffset)),
+    );
     rightTargetCorrected.y +=
       verticalComponent *
       (dy > 0
@@ -247,17 +266,10 @@ class PairOfLegs {
     return rightTargetCorrected;
   }
 
-  /**
-   * //TODO: Check distance between body and targets to move the target: this will look better at different speed and will prevent the spiders from looking like they're swimming
-   * store body position when switching legs, then move legs when body is far enough from legs/when legs become too weird  
-   *
-   * @returns
-   */
   leftLegMoveCheck() {
     let leftHand =
       this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
     let leftShoulder = this.leftLeg.segments[0].position;
-
     return (
       this.previousBodyPosition.dist(this.position) >
         min(this.firstPartLength, 50) || leftHand.x > leftShoulder.x
@@ -268,29 +280,9 @@ class PairOfLegs {
     let rightHand =
       this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
     let rightShoulder = this.rightLeg.segments[0].position;
-
     return (
       this.previousBodyPosition.dist(this.position) >
         min(this.firstPartLength, 50) || rightHand.x < rightShoulder.x
     );
-
-    let leftHand =
-      this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
-
-    let leftShoulder = this.leftLeg.segments[0].position;
-    return (
-      rightShoulder.x - rightHand.x > this.limbLength / 10 ||
-      rightHand.x - rightShoulder.x > this.limbLength * 1.9 ||
-      this.leftLeg.target.y > this.position.y + this.limbLength / 2 ||
-      this.leftLeg.target.dist(leftHand) > this.limbLength / 5
-    );
-    return (
-      this.rightLeg.segments[this.rightLeg.segments.length - 1].position.dist(
-        this.rightLeg.target,
-      ) >
-      this.leftLeg.totalLength / 10
-    );
-    // return this.nextLeg === this.RIGHT;
-    // );
   }
 }

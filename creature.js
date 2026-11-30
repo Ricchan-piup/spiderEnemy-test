@@ -9,10 +9,13 @@ class Creature {
     targetVerticalOffset,
     targetHorizontalOffset,
   ) {
-    this.position = createVector(x, y);
+    // Having a real position and a visual position allows me to seperate animation and movement logic
+    this.realPosition = createVector(x, y); // VERY USEFUL FOR ANIMATIONS
+    this.visualPosition = createVector(x, y); // VERY USEFUL FOR ANIMATIONS
+
     this.velocity = createVector(5, 0);
     this.acceleration = createVector(0, 0);
-    this.maxSpeed = 30;
+    this.maxSpeed = 60;
     this.maxForce = 0.1;
     this.wanderingAngle = 0;
 
@@ -108,7 +111,6 @@ class Creature {
     if (keyIsDown(RIGHT_ARROW)) {
       this.velocity.x += this.maxSpeed;
     }
-
     this.velocity.add(this.acceleration.mult(1 / deltaTime));
     this.velocity.setMag(this.maxSpeed);
     let movement = p5.Vector.mult(this.velocity, 1 / deltaTime);
@@ -116,21 +118,66 @@ class Creature {
     let dx = movement.x;
     let dy = movement.y;
     this.masterLegs.moveLegs(dx, dy);
-    this.position.add(movement);
+    this.realPosition.add(movement);
+    this.visualPosition.add(movement);
   }
 
   draw() {
     this.update();
-    circle(this.position.x, this.position.y, this.size);
     this.masterLegs.draw();
-    // for (let legs of this.legs) {
-    //   legs.draw();
-    // }
-    // push();
-    // fill("red");
-    // circle(this.leftNextTarget.x, this.leftNextTarget.y, 20);
-    // circle(this.rightNextTarget.x, this.rightNextTarget.y, 20);
-    // pop();
+    circle(this.visualPosition.x, this.visualPosition.y, this.size);
+  }
+
+  setBodyPosition(x, y) {
+    let newPosition = createVector(x, y);
+    this.visualPosition = newPosition;
+    this.masterLegs.setRootPositionWithBodyOffset(x, y);
+  }
+
+  getPosition() {
+    return this.realPosition;
+  }
+
+  attack(targetX, targetY, animationDuration) {
+    const fps = getTargetFrameRate();
+
+    let origin = this.realPosition; // read only DONT MODIFY
+
+    let target = createVector(targetX, targetY);
+
+    let progress = 0;
+
+    // bind gives the this context to the interval
+    let intervalID = setInterval(forward.bind(this), 1000 / fps);
+
+    function forward() {
+      // compute difference before moving
+      let newPosition = p5.Vector.lerp(
+        origin,
+        target,
+        -0.5 * cos(progress * PI) + 0.5,
+      );
+      this.setBodyPosition(newPosition.x, newPosition.y);
+      progress += 1 / (fps * animationDuration);
+      if (1 - progress < 0.0001) {
+        clearInterval(intervalID);
+        progress = 0;
+        intervalID = setInterval(backward.bind(this), 1000 / fps);
+      }
+    }
+
+    function backward() {
+      let newPosition = p5.Vector.lerp(
+        target,
+        origin,
+        -0.5 * cos(progress * PI) + 0.5,
+      );
+      this.setBodyPosition(newPosition.x, newPosition.y);
+      progress += 1 / (fps * animationDuration);
+      if (1 - progress < 0.0001) {
+        clearInterval(intervalID);
+      }
+    }
   }
 
   /**
@@ -143,7 +190,7 @@ class Creature {
     this.wanderingAngle += angularAcceleration;
     let direction = p5.Vector.setMag(this.velocity, 50);
     // do something
-    let nextPosition = p5.Vector.add(this.position, direction);
+    let nextPosition = p5.Vector.add(this.realPosition, direction);
     let noise = createVector(
       10 * cos(this.wanderingAngle),
       10 * sin(this.wanderingAngle),
@@ -152,7 +199,7 @@ class Creature {
     // use the following to debug
     let desiredVelocity = p5.Vector.sub(
       recalculatedNextPosition,
-      this.position,
+      this.realPosition,
     ).setMag(this.velocity.mag());
     let steering = p5.Vector.sub(desiredVelocity, this.velocity);
     steering.limit(this.maxForce);
@@ -167,10 +214,10 @@ class Creature {
       recalculatedNextPosition.y,
     );
     line(
-      this.position.x,
-      this.position.y,
-      this.position.x + desiredVelocity.x,
-      this.position.y + desiredVelocity.y,
+      this.realPosition.x,
+      this.realPosition.y,
+      this.realPosition.x + desiredVelocity.x,
+      this.realPosition.y + desiredVelocity.y,
     );
     circle(nextPosition.x, nextPosition.y, 10);
     pop();

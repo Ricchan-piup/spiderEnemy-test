@@ -8,7 +8,7 @@ function setup() {
   limb = new Limb(createVector(width / 2, height), 8, 200);
 
   // the last two parameters modify where the body is positioned compared to the legs during rest posiiton
-  // creature = new Creature(width / 2, height / 2, 50, 200, 50, 50, 40, 50);
+  creature = new Creature(width / 2, height / 2, 50, 200, 50, 50, 40, 50);
 
   for (let i = 1; i <= 5; i++) {
     for (let j = 1; j <= 5; j++) {
@@ -20,8 +20,6 @@ function setup() {
 
       //TODO: refactor this
       // big spider have longer slow steps, small spiders faster small ones
-      let legSpeed = lerp(100, 500, totalLength / 200 - 20 / 200); // 200 is the max length, and 20 the minimum
-
       // this makes some of the targets unreachable but creates more kinds of spiders
       let targetVerticalOffset = random(
         0,
@@ -69,14 +67,16 @@ function setup() {
 function draw() {
   background(180);
   // limb.draw();
-  // creature.draw();
+  creature.draw();
 
   for (let creature of creatures) {
     creature.draw();
   }
 }
 
-function mouseMoved() {
-  limb.target.x = mouseX;
-  limb.target.y = mouseY;
+function mouseClicked() {
+  creature.attack(mouseX, mouseY, 0.2);
+  for (let creature of creatures) {
+    creature.attack(mouseX, mouseY, 0.2);
+  }
 }
