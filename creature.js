@@ -12,7 +12,7 @@ class Creature {
     this.position = createVector(x, y);
     this.velocity = createVector(5, 0);
     this.acceleration = createVector(0, 0);
-    this.maxSpeed = 30;
+    this.maxSpeed = 60;
     this.maxForce = 0.1;
     this.wanderingAngle = 0;
 
@@ -87,12 +87,12 @@ class Creature {
   }
 
   update() {
-    // this.acceleration.mult(0);
-    // let randomMovement = this.wandering();
-    // randomMovement.mult(100);
-    // this.acceleration.add(randomMovement);
+    this.acceleration.mult(0);
+    let randomMovement = this.wandering();
+    randomMovement.mult(100);
+    this.acceleration.add(randomMovement);
 
-    this.velocity.mult(0);
+    // this.velocity.mult(0);
     if (keyIsDown(UP_ARROW)) {
       this.velocity.y -= this.maxSpeed;
     }

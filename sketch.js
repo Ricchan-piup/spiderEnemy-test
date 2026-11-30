@@ -26,10 +26,10 @@ function setup() {
       );
       creatures.push(
         new Creature(
-          200 * i,
-          200 * j,
+          300 * i,
+          300 * j,
           size,
-          legSpeed,
+          100,
           firstPartLength,
           secondPartLengthLength,
           targetVerticalOffset,

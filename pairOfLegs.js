@@ -41,7 +41,8 @@ class PairOfLegs {
       3,
       firstPartLength,
       secondPartLength,
-      -angle,
+      // angle,
+      0,
     );
     // let leftTargetOffset = createVector(positionLeftX, positionY);
     // leftTargetOffset.rotate(-angle);
@@ -60,6 +61,7 @@ class PairOfLegs {
       3,
       firstPartLength,
       secondPartLength,
+      // -angle,
       0,
     );
 
