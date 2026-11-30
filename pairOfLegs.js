@@ -17,7 +17,15 @@ class PairOfLegs {
     let positionRightX = -positionLeftX;
     let positionY = (size / 2) * sin(angle);
     this.limbLength = firstPartLength;
+
+    this.firstPartLength = firstPartLength;
+    this.secondPartLength = secondPartLength;
+
     this.legSpeed = legSpeed;
+
+    // keep a reference for the legs movement logic
+    this.targetHorizontalOffset = targetHorizontalOffset;
+    this.targetVerticalOffset = targetVerticalOffset;
 
     // set up left leg
     this.leftLeg = new Limb(
@@ -93,8 +101,8 @@ class PairOfLegs {
         }, this.legSpeed);
       }
     }
-    // debugging purposes
-    this.DebugLegMovement(dx, dy);
+    // // debugging purposes
+    // this.DebugLegMovement(dx, dy);
   }
 
   DebugLegMovement(dx, dy) {
@@ -111,27 +119,54 @@ class PairOfLegs {
   }
 
   leftLegFindNextPosition(dx, dy) {
-    let leftTargetJustified = this.leftNextTarget.copy();
-    if (dx !== 0) {
-      leftTargetJustified.x +=
-        dx > 0 ? this.limbLength / 3 : -this.limbLength / 1.5;
-    }
-    if (dy !== 0) {
-      leftTargetJustified.y += dy > 0 ? this.limbLength : -this.limbLength / 2;
-    }
-    return leftTargetJustified;
+    let movementVectorMagnitude = mag(dx, dy);
+    if (movementVectorMagnitude === 0) return this.leftNextTarget.copy();
+
+    let horizontalComponent = dx / movementVectorMagnitude;
+    let verticalComponent = dy / movementVectorMagnitude;
+
+    let leftTargetCorrected = this.leftNextTarget.copy();
+    leftTargetCorrected.x +=
+      horizontalComponent *
+      (dx < 0
+        ? this.leftLeg.totalLength - this.targetHorizontalOffset // put the step as far as possible
+        : this.targetHorizontalOffset); // put the step at the should level (beneath the spider)
+
+    leftTargetCorrected.y +=
+      verticalComponent *
+      (dy > 0
+        ? this.leftLeg.totalLength - this.targetVerticalOffset
+        : this.firstPartLength -
+          this.secondPartLength +
+          this.targetVerticalOffset); // this.firstPartLength - this.secondPartLength makes it easy for the spider to reach that position + this.vertical offset to make it at least the position of the body
+    // make a drawing to see it
+    return leftTargetCorrected;
   }
 
   rightLegFindNextPosition(dx, dy) {
-    let rightTargetJustified = this.rightNextTarget.copy();
-    if (dx !== 0) {
-      rightTargetJustified.x +=
-        dx < 0 ? -this.limbLength / 3 : this.limbLength / 1.5;
-    }
-    if (dy !== 0) {
-      rightTargetJustified.y += dy > 0 ? this.limbLength : -this.limbLength / 2;
-    }
-    return rightTargetJustified;
+    let movementVectorMagnitude = mag(dx, dy);
+
+    if (movementVectorMagnitude === 0) return this.rightNextTarget.copy();
+
+    let horizontalComponent = dx / movementVectorMagnitude;
+    let verticalComponent = dy / movementVectorMagnitude;
+
+    let rightTargetCorrected = this.rightNextTarget.copy();
+
+    rightTargetCorrected.x +=
+      horizontalComponent *
+      (dx > 0
+        ? this.rightLeg.totalLength - this.targetHorizontalOffset // put the step as far as possible
+        : this.targetHorizontalOffset); // put the step at the should level (beneath the spider)
+
+    rightTargetCorrected.y +=
+      verticalComponent *
+      (dy > 0
+        ? this.rightLeg.totalLength - this.targetVerticalOffset
+        : this.firstPartLength -
+          this.secondPartLength +
+          this.targetVerticalOffset); // this.firstPartLength - this.secondPartLength makes it easy for the spider to reach that position + this.vertical offset to make it at least the position of the body
+    return rightTargetCorrected;
   }
 
   leftLegMoveCheck() {
