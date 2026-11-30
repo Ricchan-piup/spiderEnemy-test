@@ -13,9 +13,16 @@ function setup() {
   for (let i = 1; i <= 5; i++) {
     for (let j = 1; j <= 5; j++) {
       let size = random(10, 60);
-      let legSpeed = random(75, 300);
       let firstPartLength = random(10, 100);
       let secondPartLengthLength = random(10, 100);
+
+      let totalLength = firstPartLength + secondPartLengthLength;
+
+      //TODO: refactor this
+      // big spider have longer slow steps, small spiders faster small ones
+      let legSpeed = lerp(100, 500, totalLength / 200 - 20 / 200); // 200 is the max length, and 20 the minimum
+
+      // this makes some of the targets unreachable but creates more kinds of spiders
       let targetVerticalOffset = random(
         0,
         (secondPartLengthLength + firstPartLength) * 0.9,
@@ -24,12 +31,19 @@ function setup() {
         0,
         (secondPartLengthLength + firstPartLength) * 0.9,
       );
+
+      // let theta = random(PI / 2 - 0.2, PI / 2);
+      // targetHorizontalOffset =
+      //   (secondPartLengthLength + firstPartLength) * cos(theta);
+      // targetVerticalOffset =
+      //   (secondPartLengthLength + firstPartLength) * sin(theta);
+
       creatures.push(
         new Creature(
           300 * i,
           300 * j,
           size,
-          100,
+          legSpeed,
           firstPartLength,
           secondPartLengthLength,
           targetVerticalOffset,

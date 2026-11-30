@@ -24,15 +24,18 @@ class PairOfLegs {
     this.secondPartLength = secondPartLength;
     this.legSpeed = legSpeed;
 
-    // keep a reference for the legs movement logic
-    this.targetHorizontalOffset = targetHorizontalOffset;
-    this.targetVerticalOffset = targetVerticalOffset;
-
     // this is use to rotate the target based on the angle at which the leg is directed
     let targetOffsetVector = createVector(
       targetHorizontalOffset,
       targetVerticalOffset,
     );
+
+    // Note to myself: This doesn't really make sense to store the offset before the rotation, however the animation looked better this way, so I kept it like that
+    // keep a reference for the legs movement logic
+
+    this.targetHorizontalOffset = targetOffsetVector.x;
+    this.targetVerticalOffset = targetOffsetVector.y;
+
     targetOffsetVector.rotate(angle);
 
     // set up left leg
@@ -106,37 +109,39 @@ class PairOfLegs {
       legs.moveLegs(dx, dy);
     }
 
+    // TODO: eventually check whether I really need a check to know whent to change legs
+    // right now Im just waiting and it works great this way
     if (this.nextLeg === this.LEFT) {
-      if (this.leftLegMoveCheck()) {
-        for (let legs of this.slaveLegs) {
-          if (legs.invertedLegs)
-            legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
-          else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
-        }
-
-        let leftTargetCorrected = this.leftLegFindNextPosition(dx, dy);
-        this.leftLeg.target = leftTargetCorrected.copy();
-        this.nextLeg = -1;
-        setTimeout(() => {
-          this.nextLeg = this.RIGHT;
-        }, this.legSpeed);
+      // if (this.leftLegMoveCheck()) {
+      for (let legs of this.slaveLegs) {
+        if (legs.invertedLegs)
+          legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
+        else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
       }
+
+      let leftTargetCorrected = this.leftLegFindNextPosition(dx, dy);
+      this.leftLeg.target = leftTargetCorrected.copy();
+      this.nextLeg = -1;
+      setTimeout(() => {
+        this.nextLeg = this.RIGHT;
+      }, this.legSpeed);
+      // }
     } else if (this.nextLeg === this.RIGHT) {
-      if (this.rightLegMoveCheck()) {
-        for (let legs of this.slaveLegs) {
-          if (!legs.invertedLegs)
-            legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
-          else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
-        }
-
-        let rightTargetCorrected = this.rightLegFindNextPosition(dx, dy);
-        this.rightLeg.target = rightTargetCorrected.copy();
-        this.nextLeg = -1;
-        setTimeout(() => {
-          this.nextLeg = this.LEFT;
-        }, this.legSpeed);
+      // if (this.rightLegMoveCheck()) {
+      for (let legs of this.slaveLegs) {
+        if (!legs.invertedLegs)
+          legs.rightLeg.target = legs.rightLegFindNextPosition(dx, dy);
+        else legs.leftLeg.target = legs.leftLegFindNextPosition(dx, dy);
       }
+
+      let rightTargetCorrected = this.rightLegFindNextPosition(dx, dy);
+      this.rightLeg.target = rightTargetCorrected.copy();
+      this.nextLeg = -1;
+      setTimeout(() => {
+        this.nextLeg = this.LEFT;
+      }, this.legSpeed);
     }
+    // }
     // // debugging purposes
     // this.DebugLegMovement(dx, dy);
   }
@@ -154,6 +159,10 @@ class PairOfLegs {
     pop();
   }
 
+  // This is a very important part of this project: I needed to find a target that was reachable not matter the combination of size between the two parts of the leg
+  // TODO: If there is any improvement for this  project, it is probably here and in the moveCheck functions
+  // Note to myself: Im starting to doubt there was a really a reason to complicate this function this way,
+  // maybe just offsetting the tartget in a circle around the fixed target, depending on the velocity of the spider would have worked fine
   leftLegFindNextPosition(dx, dy) {
     let movementVectorMagnitude = mag(dx, dy);
     if (movementVectorMagnitude === 0) return this.leftNextTarget.copy();
@@ -166,7 +175,7 @@ class PairOfLegs {
       horizontalComponent *
       (dx < 0
         ? this.leftLeg.totalLength - this.targetHorizontalOffset // put the step as far as possible
-        : this.targetHorizontalOffset); // put the step at the should level (beneath the spider)
+        : this.targetHorizontalOffset); // put the step at the shoulder level (beneath the spider)
 
     leftTargetCorrected.y +=
       verticalComponent *
@@ -205,33 +214,52 @@ class PairOfLegs {
     return rightTargetCorrected;
   }
 
+  /**
+   * //TODO: Make this distance based so that it looks good under any condition
+   *
+   * @returns
+   */
   leftLegMoveCheck() {
-    let leftHand =
-      this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
-    let rightHand =
-      this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
-    let leftShoulder = this.leftLeg.segments[0].position;
-    let rightShoulder = this.rightLeg.segments[0].position;
-    return (
-      abs(leftHand.x - leftShoulder.x) > this.limbLength * 1.9 ||
-      leftShoulder.x - leftHand.x < this.limbLength / 5 ||
-      this.rightLeg.target.dist(rightHand) > this.limbLength / 5 ||
-      this.rightLeg.target.y > this.position.y + this.limbLength / 2
-    );
+    // let leftHand =
+    //   this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
+    // let rightHand =
+    //   this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
+    // let leftShoulder = this.leftLeg.segments[0].position;
+    // let rightShoulder = this.rightLeg.segments[0].position;
+    // return (
+    //   abs(leftHand.x - leftShoulder.x) > this.leftLeg.totalLength ||
+    //   leftShoulder.x - leftHand.x < this.leftLeg.totalLength / 10 ||
+    //   this.rightLeg.target.dist(rightHand) > this.leftLeg.totalLength / 10 ||
+    //   this.rightLeg.target.y > this.position.y + this.leftLeg.totalLength / 4
+    // );
+    // return (
+    this.leftLeg.segments[this.leftLeg.segments.length - 1].position.dist(
+      this.leftLeg.target,
+    ) >
+      this.leftLeg.totalLength / 10;
+    // return this.nextLeg === this.LEFT; //
   }
 
   rightLegMoveCheck() {
-    let leftHand =
-      this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
-    let rightHand =
-      this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
-    let leftShoulder = this.leftLeg.segments[0].position;
-    let rightShoulder = this.rightLeg.segments[0].position;
+    // let leftHand =
+    //   this.leftLeg.segments[this.leftLeg.segments.length - 1].position;
+    // let rightHand =
+    //   this.rightLeg.segments[this.rightLeg.segments.length - 1].position;
+    // let leftShoulder = this.leftLeg.segments[0].position;
+    // let rightShoulder = this.rightLeg.segments[0].position;
+    // return (
+    //   rightShoulder.x - rightHand.x > this.limbLength / 10 ||
+    //   rightHand.x - rightShoulder.x > this.limbLength * 1.9 ||
+    //   this.leftLeg.target.y > this.position.y + this.limbLength / 2 ||
+    //   this.leftLeg.target.dist(leftHand) > this.limbLength / 5
+    // );
     return (
-      rightShoulder.x - rightHand.x > this.limbLength / 10 ||
-      rightHand.x - rightShoulder.x > this.limbLength * 1.9 ||
-      this.leftLeg.target.y > this.position.y + this.limbLength / 2 ||
-      this.leftLeg.target.dist(leftHand) > this.limbLength / 5
+      this.rightLeg.segments[this.rightLeg.segments.length - 1].position.dist(
+        this.rightLeg.target,
+      ) >
+      this.leftLeg.totalLength / 10
     );
+    // return this.nextLeg === this.RIGHT;
+    // );
   }
 }
