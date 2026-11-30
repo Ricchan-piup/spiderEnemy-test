@@ -8,13 +8,34 @@ function setup() {
   limb = new Limb(createVector(width / 2, height), 8, 200);
 
   // the last two parameters modify where the body is positioned compared to the legs during rest posiiton
-  creature = new Creature(width / 2, height / 2, 25, 150, 50, 25, 15, 15);
+  // creature = new Creature(width / 2, height / 2, 25, 150, 50, 25, 15, 15);
 
   for (let i = 1; i <= 5; i++) {
-    for (let j = 1; i <= 5; j++) {
+    for (let j = 1; j <= 5; j++) {
       let size = random(10, 60);
       let legSpeed = random(75, 300);
-      let;
+      let firstPartLength = random(10, 100);
+      let secondPartLengthLength = random(10, 100);
+      let targetVerticalOffset = random(
+        0,
+        (secondPartLengthLength + firstPartLength) * 0.9,
+      );
+      let targetHorizontalOffset = random(
+        0,
+        (secondPartLengthLength + firstPartLength) * 0.9,
+      );
+      creatures.push(
+        new Creature(
+          200 * i,
+          200 * j,
+          size,
+          legSpeed,
+          firstPartLength,
+          secondPartLengthLength,
+          targetVerticalOffset,
+          targetHorizontalOffset,
+        ),
+      );
     }
   }
 }
@@ -22,7 +43,9 @@ function setup() {
 function draw() {
   background(180);
   // limb.draw();
-  creature.draw();
+  for (let creature of creatures) {
+    creature.draw();
+  }
 }
 
 function mouseMoved() {
