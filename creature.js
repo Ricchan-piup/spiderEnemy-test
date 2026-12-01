@@ -155,6 +155,7 @@ class Creature {
     // bind gives the this context to the interval
     let intervalID = setInterval(forward.bind(this), 1000 / fps);
 
+    //TODO: make a function with this
     function forward() {
       // compute difference before moving
       let newPosition = p5.Vector.lerp(

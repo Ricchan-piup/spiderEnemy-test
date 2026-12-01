@@ -69,9 +69,9 @@ function draw() {
   // limb.draw();
   creature.draw();
 
-  for (let creature of creatures) {
-    creature.draw();
-  }
+  // for (let creature of creatures) {
+  //   creature.draw();
+  // }
 }
 
 function mouseClicked() {
