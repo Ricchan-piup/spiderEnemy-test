@@ -17,8 +17,8 @@ async function setup() {
   for (let i = 1; i <= 5; i++) {
     for (let j = 1; j <= 5; j++) {
       let size = random(10, 60);
-      let firstPartLength = random(10, 30);
-      let secondPartLengthLength = random(10, 30);
+      let firstPartLength = random(10, 100);
+      let secondPartLengthLength = random(10, 100);
 
       let totalLength = firstPartLength + secondPartLengthLength;
 
@@ -55,7 +55,7 @@ async function setup() {
       creatures.push(
         new Creature(
           300 * i,
-          300 * j,
+          200 * j,
           size,
           0,
           firstPartLength,

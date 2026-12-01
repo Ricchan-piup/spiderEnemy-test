@@ -15,7 +15,7 @@ class Creature {
 
     this.velocity = createVector(random(-1, 1), random(-1, 1));
     this.acceleration = createVector(0, 0);
-    this.maxSpeed = 30;
+    this.maxSpeed = 50;
     this.maxForce = 0.1;
     this.wanderingAngle = 0;
 
@@ -90,27 +90,27 @@ class Creature {
   }
 
   update() {
-    // this.acceleration.mult(0);
-    // let randomMovement = this.wandering();
-    // randomMovement.mult(1000);
-    // this.acceleration.add(randomMovement);
+    this.acceleration.mult(0);
+    let randomMovement = this.wandering();
+    randomMovement.mult(500);
+    this.acceleration.add(randomMovement);
 
     // Helps debugging:
 
-    this.velocity.mult(0);
-    if (keyIsDown(UP_ARROW)) {
-      this.velocity.y -= this.maxSpeed;
-    }
-    if (keyIsDown(DOWN_ARROW)) {
-      this.velocity.y += this.maxSpeed;
-    }
+    // this.velocity.mult(0);
+    // if (keyIsDown(UP_ARROW)) {
+    //   this.velocity.y -= this.maxSpeed;
+    // }
+    // if (keyIsDown(DOWN_ARROW)) {
+    //   this.velocity.y += this.maxSpeed;
+    // }
 
-    if (keyIsDown(LEFT_ARROW)) {
-      this.velocity.x -= this.maxSpeed;
-    }
-    if (keyIsDown(RIGHT_ARROW)) {
-      this.velocity.x += this.maxSpeed;
-    }
+    // if (keyIsDown(LEFT_ARROW)) {
+    //   this.velocity.x -= this.maxSpeed;
+    // }
+    // if (keyIsDown(RIGHT_ARROW)) {
+    //   this.velocity.x += this.maxSpeed;
+    // }
     this.velocity.add(this.acceleration.mult(1 / deltaTime));
     this.velocity.setMag(this.maxSpeed);
     let movement = p5.Vector.mult(this.velocity, 1 / deltaTime);
@@ -124,15 +124,10 @@ class Creature {
   }
 
   screenWrap() {
-    if (this.realPosition.x < 0) this.realPosition.x = width;
-    else if (this.realPosition.x > width) this.realPosition.x = 0;
-    if (this.realPosition.y < 0) this.realPosition.y = height;
-    else if (this.realPosition.y > height) this.realPosition.y = 0;
-
-    if (this.visualPosition.x < 0) this.visualPosition.x = width;
-    else if (this.visualPosition.x > width) this.visualPosition.x = 0;
-    if (this.visualPosition.y < 0) this.visualPosition.y = height;
-    else if (this.visualPosition.y > height) this.visualPosition.y = 0;
+    if (this.realPosition.x < 200 || this.realPosition.x > width - 200)
+      this.velocity.x *= -1;
+    if (this.realPosition.y < 200 || this.realPosition.y > height - 200)
+      this.velocity.y *= -1;
   }
 
   draw() {
