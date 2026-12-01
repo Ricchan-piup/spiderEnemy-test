@@ -7,10 +7,7 @@ let dirtImage;
 let shaderTest;
 
 async function setup() {
-  createCanvas(windowWidth, windowHeight, WEBGL);
-
-  dirtImage = await loadImage("assets/images/loopingDirt.jpg");
-  shaderTest = await loadShader("assets/shader.vert", "assets/shader.frag");
+  createCanvas(windowWidth, windowHeight);
 
   limb = new Limb(createVector(width / 2, height), 8, 200);
 
@@ -20,8 +17,8 @@ async function setup() {
   for (let i = 1; i <= 5; i++) {
     for (let j = 1; j <= 5; j++) {
       let size = random(10, 60);
-      let firstPartLength = random(10, 100);
-      let secondPartLengthLength = random(10, 100);
+      let firstPartLength = random(10, 30);
+      let secondPartLengthLength = random(10, 30);
 
       let totalLength = firstPartLength + secondPartLengthLength;
 
@@ -73,18 +70,10 @@ async function setup() {
 
 function draw() {
   background(180);
-  push();
-  shader(shaderTest);
-  shaderTest.setUniform("uTexture", dirtImage);
-  shaderTest.setUniform("uTileSize", 200.0);
-  plane(500, 500);
-  pop();
 
-  creature.draw();
-
-  // for (let creature of creatures) {
-  //   creature.draw();
-  // }
+  for (let creature of creatures) {
+    creature.draw();
+  }
 }
 
 function mouseClicked() {

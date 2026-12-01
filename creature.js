@@ -13,9 +13,9 @@ class Creature {
     this.realPosition = createVector(x, y); // VERY USEFUL FOR ANIMATIONS
     this.visualPosition = createVector(x, y); // VERY USEFUL FOR ANIMATIONS
 
-    this.velocity = createVector(5, 0);
+    this.velocity = createVector(random(-1, 1), random(-1, 1));
     this.acceleration = createVector(0, 0);
-    this.maxSpeed = 60;
+    this.maxSpeed = 30;
     this.maxForce = 0.1;
     this.wanderingAngle = 0;
 
@@ -92,7 +92,7 @@ class Creature {
   update() {
     // this.acceleration.mult(0);
     // let randomMovement = this.wandering();
-    // randomMovement.mult(100);
+    // randomMovement.mult(1000);
     // this.acceleration.add(randomMovement);
 
     // Helps debugging:
@@ -120,6 +120,19 @@ class Creature {
     this.masterLegs.moveLegs(dx, dy);
     this.realPosition.add(movement);
     this.visualPosition.add(movement);
+    this.screenWrap();
+  }
+
+  screenWrap() {
+    if (this.realPosition.x < 0) this.realPosition.x = width;
+    else if (this.realPosition.x > width) this.realPosition.x = 0;
+    if (this.realPosition.y < 0) this.realPosition.y = height;
+    else if (this.realPosition.y > height) this.realPosition.y = 0;
+
+    if (this.visualPosition.x < 0) this.visualPosition.x = width;
+    else if (this.visualPosition.x > width) this.visualPosition.x = 0;
+    if (this.visualPosition.y < 0) this.visualPosition.y = height;
+    else if (this.visualPosition.y > height) this.visualPosition.y = 0;
   }
 
   draw() {
@@ -210,23 +223,23 @@ class Creature {
     let steering = p5.Vector.sub(desiredVelocity, this.velocity);
     steering.limit(this.maxForce);
 
-    push();
-    noFill();
-    circle(nextPosition.x, nextPosition.y, 50);
-    line(
-      nextPosition.x,
-      nextPosition.y,
-      recalculatedNextPosition.x,
-      recalculatedNextPosition.y,
-    );
-    line(
-      this.realPosition.x,
-      this.realPosition.y,
-      this.realPosition.x + desiredVelocity.x,
-      this.realPosition.y + desiredVelocity.y,
-    );
-    circle(nextPosition.x, nextPosition.y, 10);
-    pop();
+    // push();
+    // noFill();
+    // circle(nextPosition.x, nextPosition.y, 50);
+    // line(
+    //   nextPosition.x,
+    //   nextPosition.y,
+    //   recalculatedNextPosition.x,
+    //   recalculatedNextPosition.y,
+    // );
+    // line(
+    //   this.realPosition.x,
+    //   this.realPosition.y,
+    //   this.realPosition.x + desiredVelocity.x,
+    //   this.realPosition.y + desiredVelocity.y,
+    // );
+    // circle(nextPosition.x, nextPosition.y, 10);
+    // pop();
 
     return steering;
   }
