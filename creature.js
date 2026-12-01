@@ -138,12 +138,17 @@ class Creature {
     return this.realPosition;
   }
 
-  attack(targetX, targetY, animationDuration) {
+  /**
+   * Call this to execute an attack animation, that targets the position target
+   *
+   * @param {} targetX
+   * @param {*} targetY
+   * @param {*} animationDuration
+   */
+  attack(target, animationDuration) {
     const fps = getTargetFrameRate();
 
     let origin = this.realPosition; // read only DONT MODIFY
-
-    let target = createVector(targetX, targetY);
 
     let progress = 0;
 

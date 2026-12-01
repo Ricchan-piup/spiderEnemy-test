@@ -75,8 +75,9 @@ function draw() {
 }
 
 function mouseClicked() {
-  creature.attack(mouseX, mouseY, 0.2);
+  let target = createVector(mouseX, mouseY);
+  creature.attack(target, 0.2);
   for (let creature of creatures) {
-    creature.attack(mouseX, mouseY, 0.2);
+    creature.attack(target, 0.2);
   }
 }
