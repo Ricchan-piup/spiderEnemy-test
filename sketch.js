@@ -3,8 +3,15 @@ let creature = null;
 
 let creatures = [];
 
-function setup() {
-  createCanvas(windowWidth, windowHeight);
+let dirtImage;
+let shaderTest;
+
+async function setup() {
+  createCanvas(windowWidth, windowHeight, WEBGL);
+
+  dirtImage = await loadImage("assets/images/loopingDirt.jpg");
+  shaderTest = await loadShader("assets/shader.vert", "assets/shader.frag");
+
   limb = new Limb(createVector(width / 2, height), 8, 200);
 
   // the last two parameters modify where the body is positioned compared to the legs during rest posiiton
@@ -66,7 +73,13 @@ function setup() {
 
 function draw() {
   background(180);
-  // limb.draw();
+  push();
+  shader(shaderTest);
+  shaderTest.setUniform("uTexture", dirtImage);
+  shaderTest.setUniform("uTileSize", 200.0);
+  plane(500, 500);
+  pop();
+
   creature.draw();
 
   // for (let creature of creatures) {
