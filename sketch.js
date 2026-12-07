@@ -79,10 +79,12 @@ function draw() {
   }
 }
 
-function mouseClicked() {
-  let target = createVector(mouseX, mouseY);
-  creature.attack(target, 0.2);
-  for (let creature of creatures) {
-    creature.attack(target, 0.2);
-  }
-}
+/**
+ * I used this to debug the attack animation, uncomment it if you wish to see the effect
+ */
+// function mouseClicked() {
+//   let target = createVector(mouseX, mouseY);
+//   creature.attack(target, 0.2);
+//   for (let creature of creatures) {
+//     creature.attack(target, 0.2);
+//   }
