@@ -3,8 +3,7 @@ let creature = null;
 
 let creatures = [];
 
-let dirtImage;
-let shaderTest;
+let spiderMaxSpeedSlider;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -14,8 +13,12 @@ async function setup() {
   // the last two parameters modify where the body is positioned compared to the legs during rest posiiton
   creature = new Creature(width / 2, height / 2, 50, 200, 50, 50, 40, 50);
 
-  for (let i = 1; i <= 5; i++) {
-    for (let j = 1; j <= 5; j++) {
+  spiderMaxSpeedSlider = createSlider(10, 100, 50, 1);
+  spiderMaxSpeedSlider.position(20, 20);
+  spiderMaxSpeedSlider.size(200);
+
+  for (let i = 1; i <= 3; i++) {
+    for (let j = 1; j <= 3; j++) {
       let size = random(10, 60);
       let firstPartLength = random(10, 100);
       let secondPartLengthLength = random(10, 100);
@@ -54,8 +57,8 @@ async function setup() {
 
       creatures.push(
         new Creature(
-          300 * i,
-          200 * j,
+          200 * i,
+          200 + 100 * j,
           size,
           0,
           firstPartLength,

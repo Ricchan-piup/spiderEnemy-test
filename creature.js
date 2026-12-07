@@ -15,7 +15,7 @@ class Creature {
 
     this.velocity = createVector(random(-1, 1), random(-1, 1));
     this.acceleration = createVector(0, 0);
-    this.maxSpeed = 50;
+    this.maxSpeed = 80;
     this.maxForce = 0.1;
     this.wanderingAngle = 0;
 
@@ -90,6 +90,8 @@ class Creature {
   }
 
   update() {
+    this.maxSpeed = spiderMaxSpeedSlider.value();
+
     this.acceleration.mult(0);
     let randomMovement = this.wandering();
     randomMovement.mult(500);
